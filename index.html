@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="NaskahKu AI - Studio skrip kreator untuk Facebook, Instagram, dan TikTok." />
+  <title>NaskahKu AI - Studio Skrip Kreator</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0 auto; max-width: 480px; min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc; color: #1e293b; padding-bottom: 90px;
+    }
+    button, input, textarea, select { font: inherit; }
+    .app-header {
+      position: sticky; top: 0; z-index: 30; background-color: #0F172A; color: #fff;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    .logo-box {
+      width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg,#7C3AED,#581c87);
+      color: #F59E0B; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center;
+    }
+    .card-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    .input-field { width: 100%; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; margin-top: 6px; margin-bottom: 12px; }
+    .input-field:focus { outline: 2px solid #a78bfa; border-color: #7C3AED; }
+    .btn-primary, .btn-gold { width: 100%; padding: 14px; border: none; border-radius: 12px; cursor: pointer; }
+    .btn-primary { background-color: #7C3AED; color: #fff; font-weight: 700; font-size: 14px; }
+    .btn-gold { background-color: #F59E0B; color: #0F172A; font-weight: 800; font-size: 14px; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: #fff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; padding: 8px 4px; z-index: 40; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #94a3b8; cursor: pointer; }
+    .nav-btn.active-nav { color: #7C3AED; font-weight: 700; }
+    .tab-content { display: none; padding: 16px; }
+    .tab-content.active { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo-box">N</div>
+      <div>
+        <div style="font-weight:800;font-size:16px;line-height:1.2">NaskahKu <span style="color:#A78BFA">AI</span></div>
+        <div style="font-size:11px;color:#94a3b8">FB • IG • TikTok Studio</div>
+      </div>
+    </div>
+    <span id="badge-plan" style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#1e293b;color:#ddd6fe;border:1px solid #334155">FREE • 5 Kuota</span>
+  </header>
+
+  <main>
+    <section id="tab-create" class="tab-content active">
+      <div class="card-box">
+        <label for="select-voice" style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase">1. Pilih Gaya Bahasa Anda</label>
+        <select id="select-voice" class="input-field"></select>
+        <label for="input-topic" style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase">2. Ide Topik Konten</label>
+        <textarea id="input-topic" rows="3" placeholder="Contoh: Cara mengatur gaji UMR 3 juta biar tetap bisa nabung..." class="input-field"></textarea>
+        <button onclick="generateContent()" id="btn-generate" class="btn-primary">✨ Buat 3 Format Naskah Sekarang</button>
+        <p style="font-size:11px;color:#64748b;margin:10px 0 0">Versi demo: naskah dibuat dari templat lokal, bukan layanan AI terhubung.</p>
+      </div>
+
+      <div id="result-area" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <strong style="font-size:14px">Hasil Naskah Sesuai Gaya Anda</strong>
+          <button onclick="copyAllOutputs()" style="font-size:12px;background:#ede9fe;color:#7C3AED;border:none;padding:6px 12px;border-radius:8px;font-weight:700">📋 Salin Semua</button>
+        </div>
+        <div class="card-box" style="padding:0;overflow:hidden">
+          <div style="background:#0F172A;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;font-weight:700">🎵 Skrip TikTok &amp; IG Reels</span>
+            <button onclick="copyText('out-tiktok')" style="font-size:11px;background:rgba(255,255,255,.2);color:#fff;border:none;padding:4px 10px;border-radius:6px">📋 Salin</button>
+          </div>
+          <div id="out-tiktok" style="padding:14px;font-size:14px;white-space:pre-line;line-height:1.5"></div>
+        </div>
+        <div class="card-box" style="padding:0;overflow:hidden">
+          <div style="background:linear-gradient(90deg,#7C3AED,#c026d3);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;font-weight:700">📸 Teks Carousel Instagram</span>
+            <button onclick="copyText('out-ig')" style="font-size:11px;background:rgba(255,255,255,.2);color:#fff;border:none;padding:4px 10px;border-radius:6px">📋 Salin</button>
+          </div>
+          <div id="out-ig" style="padding:14px;font-size:14px;white-space:pre-line;line-height:1.5"></div>
+        </div>
+        <div class="card-box" style="padding:0;overflow:hidden">
+          <div style="background:#1e293b;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;font-weight:700">📘 Postingan Storytelling Facebook</span>
+            <button onclick="copyText('out-fb')" style="font-size:11px;background:rgba(255,255,255,.2);color:#fff;border:none;padding:4px 10px;border-radius:6px">📋 Salin</button>
+          </div>
+          <div id="out-fb" style="padding:14px;font-size:14px;white-space:pre-line;line-height:1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-voice" class="tab-content">
+      <div style="background:#f5f3ff;border:1px solid #ddd6fe;padding:14px;border-radius:14px;margin-bottom:14px">
+        <strong style="font-size:13px;color:#4c1d95">Pelatihan Gaya Bahasa Personal</strong>
+        <p style="font-size:12px;color:#5b21b6;margin:4px 0 0">Tambahkan contoh tulisan agar templat naskah menggunakan sapaan dan gaya bicara Anda.</p>
+      </div>
+      <div class="card-box">
+        <strong style="font-size:14px">+ Tambah Profil Baru</strong>
+        <input type="text" id="voice-name" placeholder="Nama Profil (misal: Santai Gaul)" class="input-field" maxlength="60" />
+        <input type="text" id="voice-greeting" placeholder="Kata Sapaan Khas (misal: Guys, Bestie, Lur)" class="input-field" maxlength="60" />
+        <textarea id="voice-sample" rows="3" placeholder="Tempelkan 1-3 contoh caption khas Anda di sini..." class="input-field" maxlength="1000"></textarea>
+        <button onclick="saveVoiceProfile()" class="btn-primary" style="background:#0F172A">Simpan Gaya Bahasa</button>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:8px">PROFIL TERSIMPAN (<span id="voice-count">1</span>/<span id="voice-limit">1</span>)</div>
+      <div id="voice-list"></div>
+    </section>
+
+    <section id="tab-history" class="tab-content">
+      <strong style="font-size:15px;display:block;margin-bottom:12px">Riwayat Naskah Dibuat</strong>
+      <div id="history-list">
+        <div class="card-box" style="text-align:center;padding:32px 16px">
+          <p style="font-size:14px;color:#64748b;margin:0">Belum ada riwayat naskah.</p>
+          <p style="font-size:12px;color:#94a3b8;margin-top:4px">Mulai buat konten pertama Anda di menu Buat.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-account" class="tab-content">
+      <div class="card-box" style="display:flex;align-items:center;gap:12px">
+        <div style="width:46px;height:46px;border-radius:50%;background:#ede9fe;color:#7C3AED;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px">K</div>
+        <div>
+          <div style="font-weight:700;font-size:14px">Kreator Konten</div>
+          <div style="font-size:12px;color:#64748b">Akun demo lokal</div>
+          <div id="account-status-text" style="font-size:12px;font-weight:600;color:#d97706;margin-top:2px">Paket Gratis (5 Kuota/bulan)</div>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#0F172A,#4C1D95);color:#fff;padding:20px;border-radius:18px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div><span style="background:#F59E0B;color:#0F172A;font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px">PALING LARIS</span><h3 style="margin:6px 0 0;font-size:18px">Paket Kreator Pro</h3></div>
+          <div style="text-align:right"><div style="font-size:20px;font-weight:800;color:#F59E0B">Rp79.000</div><div style="font-size:11px;color:#cbd5e1">/ 30 hari</div></div>
+        </div>
+        <ul style="font-size:12px;padding-left:18px;line-height:1.8;color:#e2e8f0;margin-bottom:16px">
+          <li><strong>100 Paket Naskah</strong> (300 skrip FB, IG, TikTok)</li>
+          <li><strong>3 Profil Gaya Bahasa</strong> berbeda</li>
+          <li>Prioritas pemrosesan AI lebih cepat</li>
+          <li>Aktivasi otomatis instan via QRIS &amp; E-Wallet</li>
+        </ul>
+        <button onclick="payWithMidtrans()" id="btn-upgrade" class="btn-gold">Upgrade Pro Sekarang</button>
+      </div>
+      <div class="card-box" style="text-align:center">
+        <p style="font-size:12px;color:#64748b;margin:0 0 8px">Integrasi pembayaran belum tersedia</p>
+        <div style="font-size:11px;color:#64748b">Jangan lakukan pembayaran. Tombol upgrade hanya menampilkan informasi demo.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <button onclick="switchTab('create')" id="nav-create" class="nav-btn active-nav"><span style="font-size:18px">✨</span><span>Buat</span></button>
+    <button onclick="switchTab('voice')" id="nav-voice" class="nav-btn"><span style="font-size:18px">🎙️</span><span>Gaya Bahasa</span></button>
+    <button onclick="switchTab('history')" id="nav-history" class="nav-btn"><span style="font-size:18px">📂</span><span>Riwayat</span></button>
+    <button onclick="switchTab('account')" id="nav-account" class="nav-btn"><span style="font-size:18px">👑</span><span>Langganan</span></button>
+  </nav>
+
+  <div id="midtrans-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;align-items:center;justify-content:center;padding:16px">
+    <div style="background:#fff;width:100%;max-width:360px;border-radius:16px;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px">
+        <div><div style="font-size:10px;font-weight:700;color:#7C3AED">MODE DEMO</div><strong id="modal-title" style="font-size:15px">Paket Kreator Pro (30 Hari)</strong></div>
+        <button onclick="closeMidtransModal()" aria-label="Tutup" style="background:none;border:none;font-size:18px;font-weight:700;color:#94a3b8">✕</button>
+      </div>
+      <p style="font-size:13px;line-height:1.5;color:#475569">Checkout Midtrans belum terhubung. Tidak ada pembayaran yang diproses dan paket akun tidak akan berubah.</p>
+      <button onclick="closeMidtransModal()" class="btn-primary">Mengerti</button>
+    </div>
+  </div>
+  <div id="toast" class="hidden" role="status" aria-live="polite" style="position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;font-size:12px;font-weight:600;padding:10px 18px;border-radius:999px;z-index:60;white-space:nowrap">Teks berhasil disalin!</div>
+
+  <script>
+    const DEFAULT_STATE = {
+      plan: 'free', quota: 5,
+      voices: [{ id: 1, name: 'Santai & Akrab (Default)', greeting: 'Guys', sample: 'Jujurly aku baru tau trik ini kemarin dan langsung nyesel kenapa nggak dari dulu nyobain!' }],
+      history: []
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('naskahku_state'));
+        if (!saved || !Array.isArray(saved.voices) || !Array.isArray(saved.history)) return structuredClone(DEFAULT_STATE);
+        return {
+          plan: saved.plan === 'pro' ? 'pro' : 'free',
+          quota: Number.isFinite(saved.quota) && saved.quota >= 0 ? saved.quota : 5,
+          voices: saved.voices.length ? saved.voices : structuredClone(DEFAULT_STATE.voices),
+          history: saved.history
+        };
+      } catch (_) { return structuredClone(DEFAULT_STATE); }
+    }
+    let appState = loadState();
+    const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+
+    function saveState() {
+      try { localStorage.setItem('naskahku_state', JSON.stringify(appState)); }
+      catch (_) { showToast('Penyimpanan lokal tidak tersedia.'); }
+      renderUI();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach((el) => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((btn) => btn.classList.remove('active-nav'));
+      document.getElementById('nav-' + tabName).classList.add('active-nav');
+    }
+
+    function renderUI() {
+      const badge = document.getElementById('badge-plan');
+      const statusText = document.getElementById('account-status-text');
+      const btnUpgrade = document.getElementById('btn-upgrade');
+      if (appState.plan === 'pro') {
+        badge.style.background = '#F59E0B'; badge.style.color = '#0F172A';
+        badge.textContent = '👑 PRO • ' + appState.quota + ' Kuota';
+        statusText.style.color = '#059669';
+        statusText.textContent = 'Paket Kreator Pro Aktif (' + appState.quota + ' Kuota tersisa)';
+        btnUpgrade.textContent = 'Lihat Informasi Upgrade';
+      } else {
+        badge.style.background = '#1e293b'; badge.style.color = '#ddd6fe';
+        badge.textContent = 'FREE • ' + appState.quota + ' Kuota';
+        statusText.style.color = '#d97706';
+        statusText.textContent = 'Paket Gratis (' + appState.quota + ' Kuota/bulan)';
+        btnUpgrade.textContent = 'Upgrade Pro (Demo)';
+      }
+
+      const maxVoices = appState.plan === 'pro' ? 3 : 1;
+      document.getElementById('voice-count').textContent = appState.voices.length;
+      document.getElementById('voice-limit').textContent = maxVoices;
+      document.getElementById('select-voice').innerHTML = appState.voices.map((v) =>
+        '<option value="' + escapeHTML(v.id) + '">' + escapeHTML(v.name) + ' (Sapaan: "' + escapeHTML(v.greeting) + '")</option>'
+      ).join('');
+      document.getElementById('voice-list').innerHTML = appState.voices.map((v) =>
+        '<div class="card-box" style="padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+        '<strong style="font-size:13px">' + escapeHTML(v.name) + '</strong><span style="font-size:11px;background:#f5f3ff;color:#7C3AED;padding:2px 8px;border-radius:6px;font-weight:600">Sapaan: ' + escapeHTML(v.greeting) + '</span></div>' +
+        '<p style="font-size:12px;color:#64748b;margin:6px 0 0;font-style:italic">"' + escapeHTML(v.sample) + '"</p></div>'
+      ).join('');
+
+      const historyList = document.getElementById('history-list');
+      if (appState.history.length) {
+        historyList.innerHTML = appState.history.map((item) =>
+          '<div class="card-box" style="padding:14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:4px">' +
+          '<span>' + escapeHTML(item.voiceName) + '</span><span>' + escapeHTML(item.date) + '</span></div><strong style="font-size:14px;display:block;margin-bottom:8px">' + escapeHTML(item.topic) + '</strong>' +
+          '<button onclick="loadHistoryItem(' + Number(item.id) + ')" style="background:none;border:none;color:#7C3AED;font-weight:700;font-size:12px;padding:0">Lihat Hasil Naskah →</button></div>'
+        ).join('');
+      } else {
+        historyList.innerHTML = '<div class="card-box" style="text-align:center;padding:32px 16px"><p style="font-size:14px;color:#64748b;margin:0">Belum ada riwayat naskah.</p><p style="font-size:12px;color:#94a3b8;margin-top:4px">Mulai buat konten pertama Anda di menu Buat.</p></div>';
+      }
+    }
+
+    function saveVoiceProfile() {
+      const maxVoices = appState.plan === 'pro' ? 3 : 1;
+      if (appState.voices.length >= maxVoices) {
+        alert('Paket ' + appState.plan.toUpperCase() + ' maksimal ' + maxVoices + ' profil gaya bahasa.');
+        switchTab('account'); return;
+      }
+      const name = document.getElementById('voice-name').value.trim();
+      const greeting = document.getElementById('voice-greeting').value.trim() || 'Teman-teman';
+      const sample = document.getElementById('voice-sample').value.trim();
+      if (!name || !sample) { alert('Isi nama profil dan contoh kalimat terlebih dahulu.'); return; }
+      appState.voices.push({ id: Date.now(), name, greeting, sample });
+      document.getElementById('voice-name').value = '';
+      document.getElementById('voice-greeting').value = '';
+      document.getElementById('voice-sample').value = '';
+      saveState(); showToast('Profil gaya bahasa disimpan!');
+    }
+
+    async function generateContent() {
+      const topic = document.getElementById('input-topic').value.trim();
+      if (!topic) { alert('Masukkan ide topik konten terlebih dahulu!'); return; }
+      if (appState.quota <= 0) { alert('Kuota habis!'); switchTab('account'); return; }
+      const voiceId = Number(document.getElementById('select-voice').value);
+      const selectedVoice = appState.voices.find((v) => Number(v.id) === voiceId) || appState.voices[0];
+      if (!selectedVoice) { alert('Tambahkan profil gaya bahasa terlebih dahulu.'); return; }
+      const btn = document.getElementById('btn-generate');
+      btn.disabled = true; btn.textContent = '⏳ Sedang meracik gaya bahasa Anda...';
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        const sapaan = selectedVoice.greeting;
+        const tiktokScript = '🎯 PILIHAN HOOK (3 DETIK PERTAMA):\n' +
+          '1. "Stop scroll dulu ' + sapaan + '! Ternyata soal ' + topic + ' itu selama ini banyak yang salah kaprah..."\n' +
+          '2. "Jujurly ' + sapaan + ', nyesel banget baru tau cara ' + topic + ' yang se-simpel ini!"\n\n' +
+          '🗣️ ISI SKRIP:\n"Jadi gini ' + sapaan + ', kalau kalian lagi pusing mikirin ' + topic + ', coba terapkan 3 langkah ini mulai hari ini. Pertama, fokus ke hal yang paling berdampak dulu. Kedua, jangan tunggu sempurna baru jalan. Ketiga, evaluasi tiap minggu.\n\nSimpel banget kan? Coba tulis di komentar, ' + sapaan + ' udah coba cara yang mana nih?"';
+        const igCarousel = 'SLIDE 1 (SAMPUL):\nRahasia ' + topic + ' yang Jarang Dibahas! (Wajib Tau ' + sapaan + ' 👇)\n\n' +
+          'SLIDE 2 (MASALAH):\nBanyak yang gagal di awal karena terlalu rumit memulainya.\n\n' +
+          'SLIDE 3 (SOLUSI 1):\nMulai dari langkah terkecil yang bisa langsung dieksekusi hari ini.\n\n' +
+          'SLIDE 4 (SOLUSI 2):\nKonsisten jauh lebih penting daripada hasil instan.\n\n' +
+          'SLIDE 5 (CTA):\nSetuju nggak ' + sapaan + '? Share ke story kamu & tag teman yang butuh info ini!';
+        const fbPost = 'Halo ' + sapaan + ', pernah nggak sih kalian ngerasa stuck waktu lagi bahas soal ' + topic + '?\n\n' +
+          'Dulu aku juga mikir ini hal yang susah banget. Tapi setelah dipelajari pelan-pelan, kuncinya ternyata cuma satu: mulai aja dulu dari apa yang ada di tangan sekarang.\n\n' +
+          'Kalau menurut ' + sapaan + ' sendiri gimana? Yuk sharing di kolom komentar, aku baca satu-satu ya! 👇😊';
+        document.getElementById('out-tiktok').textContent = tiktokScript;
+        document.getElementById('out-ig').textContent = igCarousel;
+        document.getElementById('out-fb').textContent = fbPost;
+        document.getElementById('result-area').classList.remove('hidden');
+        appState.quota -= 1;
+        appState.history.unshift({ id: Date.now(), topic, voiceName: selectedVoice.name, date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }), tiktok: tiktokScript, ig: igCarousel, fb: fbPost });
+        appState.history = appState.history.slice(0, 50);
+        saveState(); showToast('3 format naskah berhasil dibuat!');
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ Buat 3 Format Naskah Sekarang';
+      }
+    }
+
+    function loadHistoryItem(id) {
+      const item = appState.history.find((entry) => Number(entry.id) === Number(id));
+      if (!item) return;
+      document.getElementById('out-tiktok').textContent = item.tiktok || '';
+      document.getElementById('out-ig').textContent = item.ig || '';
+      document.getElementById('out-fb').textContent = item.fb || '';
+      document.getElementById('result-area').classList.remove('hidden');
+      switchTab('create');
+    }
+
+    function payWithMidtrans() { document.getElementById('midtrans-modal').classList.remove('hidden'); document.getElementById('midtrans-modal').style.display = 'flex'; }
+    function closeMidtransModal() { const modal = document.getElementById('midtrans-modal'); modal.classList.add('hidden'); modal.style.display = 'none'; }
+
+    async function copyToClipboard(text, message) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else {
+          const textarea = document.createElement('textarea'); textarea.value = text;
+          textarea.style.position = 'fixed'; textarea.style.left = '-9999px'; document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand('copy'); textarea.remove();
+          if (!copied) throw new Error('copy failed');
+        }
+        showToast(message);
+      } catch (_) { alert('Gagal menyalin teks.'); }
+    }
+    function copyText(id) { copyToClipboard(document.getElementById(id).innerText, 'Naskah berhasil disalin!'); }
+    function copyAllOutputs() {
+      const all = '=== TIKTOK & REELS ===\n' + document.getElementById('out-tiktok').innerText +
+        '\n\n=== CAROUSEL IG ===\n' + document.getElementById('out-ig').innerText +
+        '\n\n=== FACEBOOK ===\n' + document.getElementById('out-fb').innerText;
+      copyToClipboard(all, 'Semua (3 format naskah) berhasil disalin!');
+    }
+    function showToast(message) {
+      const toast = document.getElementById('toast'); toast.textContent = message; toast.classList.remove('hidden');
+      clearTimeout(showToast.timeout); showToast.timeout = setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+    renderUI();
+  </script>
+</body>
+</html>
